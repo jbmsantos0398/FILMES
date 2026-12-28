@@ -1,4 +1,4 @@
 ﻿// Big Buck Bunny
 // Cole o link entre as aspas e salve. YouTube, Vimeo, Google Drive ou MP4.
 
-link = "https://youtu.be/jOSFx8JQ8u8?list=RDMMjOSFx8JQ8u8"
+link = "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
