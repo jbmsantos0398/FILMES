@@ -1,0 +1,4 @@
+﻿// Charge
+// Cole o link entre as aspas e salve. YouTube, Vimeo, Google Drive ou MP4.
+
+link = "https://www.youtube.com/watch?v=UXqq0ZvbOnk"

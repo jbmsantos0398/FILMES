@@ -1,0 +1,5 @@
+﻿Série: Caminandes
+
+capa.jpg   a capa em pé, por exemplo 600 x 900 (opcional)
+
+Os episódios ficam nas pastas das temporadas.

@@ -1,0 +1,24 @@
+﻿SITE DE FILMES E SÉRIES
+
+index.html   o site
+filmes/      uma pasta para cada filme, com video.mp4 ou link.txt dentro
+series/      uma pasta para cada série, com uma pasta para cada temporada
+             e os episódios episodio-01.mp4, episodio-02.mp4... ou links.txt
+
+LINKS
+Abra o link.txt da pasta do filme, cole o link entre as aspas e salve:
+   link = "https://www.youtube.com/watch?v=..."
+Nas séries, o links.txt de cada temporada tem uma linha para cada episódio.
+Se a pasta também tiver o vídeo em MP4, o site usa o MP4.
+
+ADICIONAR
+1. Abra o index.html no computador e clique em Adicionar.
+2. Escolha Filme ou Série, preencha e salve.
+3. Clique em "Baixar site com as pastas" e extraia o ZIP por cima da pasta
+   atual, aceitando substituir. Os vídeos e links das pastas continuam lá.
+4. Coloque os vídeos nas pastas novas. O aviso dentro de cada uma diz o nome certo.
+
+COLOCAR NO AR
+Envie o index.html e as pastas "filmes" e "series" para a hospedagem.
+
+Publique só vídeos seus, com autorização ou de licença livre.

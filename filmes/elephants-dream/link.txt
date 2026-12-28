@@ -1,0 +1,4 @@
+﻿// Elephants Dream
+// Cole o link entre as aspas e salve. YouTube, Vimeo, Google Drive ou MP4.
+
+link = "https://www.youtube.com/watch?v=TLkA0RELQ1g"

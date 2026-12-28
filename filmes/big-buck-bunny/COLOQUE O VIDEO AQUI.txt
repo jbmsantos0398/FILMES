@@ -1,0 +1,8 @@
+﻿Filme: Big Buck Bunny
+
+video.mp4     o filme
+capa.jpg      a capa em pé, por exemplo 600 x 900 (opcional)
+legenda.vtt   a legenda em português (opcional)
+
+Use estes nomes exatos, em letras minúsculas. Vídeo em MP4 (H.264 e AAC).
+Sem o vídeo aqui, o site usa o link do arquivo de link desta pasta.

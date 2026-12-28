@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<title>Sala Branca filmes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&amp;display=swap">
+<style>
+/* Branco sempre, nos dois temas: a página é a tela do cinema; o vermelho das poltronas é o único acento. */
+:root{color-scheme:only light;--bg:#fff;--ink:#17110f;--soft:#655c59;--line:#e4dedc;--red:#c8102e;--deep:#7d0a1e}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px;background:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 Archivo,Arial,sans-serif;overflow-x:clip;padding-top:72px}
+small{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:10;background:#fff;border-bottom:1px solid var(--line)}
+.top .in{height:72px;display:flex;align-items:center;gap:clamp(10px,2vw,28px)}
+#add{flex:none;height:44px;border:0;border-radius:22px;background:var(--red);color:#fff;font-weight:700;padding:0 18px}
+.logo{flex:none;font-weight:900;font-stretch:75%;font-size:23px;line-height:.9;text-decoration:none;color:var(--red)}
+.find{flex:1;position:relative;max-width:720px;margin-inline:auto}
+.find svg{position:absolute;left:15px;top:14px;pointer-events:none}
+.find input{width:100%;height:48px;border:2px solid var(--ink);border-radius:24px;background:#fff;padding:0 48px 0 46px;font-size:20px;appearance:none}
+.find input::placeholder{color:var(--soft);opacity:1}
+.find input::-webkit-search-cancel-button{display:none}
+.find input:focus{outline:3px solid var(--red);outline-offset:0;border-color:#fff}
+#clear{position:absolute;right:2px;top:2px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1}
+#mine{flex:none;height:44px;border:0;border-radius:22px;background:#fff;padding:0 14px;font-weight:700}
+#mine[aria-pressed=true]{background:var(--red);color:#fff}
+@media(max-width:560px){.logo{font-size:20px}.top .in:has(#add:not([hidden])) .logo{display:none}#add{padding:0 12px}#mine{padding:0 4px}#mine[aria-pressed=true]{padding:0 10px}.find input{padding-left:40px;padding-right:40px}.find svg{left:12px}}
+</style>
+<header class="top"><div class="in">
+  <a class="logo" id="casa" href="#inicio" aria-label="Sala Branca, página inicial">Sala<br>Branca</a>
+  <form class="find" id="form" role="search">
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"></circle><path d="m13 13 5 5"></path></svg>
+    <input id="q" type="search" placeholder="Buscar" aria-label="Buscar filmes e séries" autocomplete="off" enterkeyhint="search">
+    <button id="clear" type="button" aria-label="Limpar busca" hidden="">×</button>
+  </form>
+  <button id="add" type="button" hidden="">Adicionar</button>
+  <button id="mine" type="button" aria-pressed="false">Lista <span id="n">0</span></button>
+</div></header>
+
+<style>
+.go{min-height:48px;line-height:1.2;border:0;border-radius:24px;background:var(--red);color:#fff;font-weight:700;padding:0 24px}
+.go:hover{background:var(--deep)}
+</style>
+<main id="inicio">
+<section id="pub" hidden=""><div class="in"><p>Há mudanças que só você vê neste navegador. Baixe o site: vem um ZIP com o novo index.html e uma pasta pronta para cada filme e série.</p><div class="row"><button class="go" id="down" type="button">Baixar site com as pastas</button><button class="alt" id="undo" type="button">Descartar mudanças</button></div></div></section>
+
+<style>
+.bar{display:flex;align-items:center;gap:16px;padding-top:28px;flex-wrap:wrap}
+.bar h2{font-size:34px;font-weight:900;font-stretch:75%;line-height:1.1;flex:1 1 200px;overflow-wrap:anywhere}
+.bar label{display:flex;align-items:center;gap:8px;color:var(--soft)}
+.bar select{height:44px;border:1px solid #8c8380;border-radius:8px;background:#fff;color:var(--ink);padding:0 10px;font-size:20px}
+.seg{display:flex;border:1px solid #8c8380;border-radius:8px;overflow:hidden}
+.seg button{height:44px;border:0;background:#fff;padding:0 14px}
+.seg button+button{border-left:1px solid #8c8380}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff;font-weight:700}
+.seg button:focus-visible{outline-offset:-4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 4px;margin-inline:-4px;scrollbar-width:thin}
+.chips button{flex:none;height:44px;border:1px solid #8c8380;border-radius:22px;background:#fff;padding:0 16px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,44%),1fr));gap:28px clamp(14px,2vw,24px);padding-block:10px 56px}
+.card{position:relative}
+.open{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.pic{display:block;position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;container-type:inline-size;transition:transform .18s}
+.open:hover .pic{transform:translateY(-4px)}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.pic b{position:absolute;inset:7cqw 7cqw auto;font-weight:900;font-stretch:62%;font-size:16cqw;line-height:.95;overflow-wrap:break-word}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.pic.long b{font-size:12cqw}
+.open strong{display:block;margin-top:10px;line-height:1.25}
+.open small{display:block;font-size:20px;color:var(--soft);margin-top:2px}
+.save{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;transform:translateY(calc(-100% - 12px));}
+.wrap{position:relative}
+.wrap .save{transform:none;top:auto;bottom:6px}
+.save path{fill:none;stroke:var(--ink);stroke-width:2}
+.save[aria-pressed=true] path{fill:var(--red);stroke:var(--red)}
+body:not(.ativa) :is(.bar,.chips,.save,.card small){display:none}
+body:not(.ativa) .grid{padding-top:28px}
+#epis{padding:0 0 56px}
+.grid:has(+#epis:not([hidden])){padding-bottom:32px}
+#epis h3{font-size:26px;margin-bottom:6px}
+#epis button{display:grid;gap:2px;width:100%;min-height:56px;border:0;border-top:1px solid var(--line);background:none;text-align:left;padding:10px 4px}
+#epis button:hover{background:#f6f2f1}
+#epis small{color:var(--soft)}
+.none{padding:36px 0 80px;max-width:50ch}
+.none h3{font-size:26px;margin-bottom:6px}
+.none .go{margin-top:18px}
+</style>
+<section class="in" id="catalogo">
+  <div class="bar"><h2 id="ttl" aria-live="polite">Filmes e séries</h2>
+    <div class="seg" id="tipos" role="group" aria-label="Mostrar"><button type="button" data-t="" aria-pressed="true">Tudo</button><button type="button" data-t="f" aria-pressed="false">Filmes</button><button type="button" data-t="s" aria-pressed="false">Séries</button></div>
+    <label>Ordenar <select id="sort"><option value="d">Destaques</option><option value="n">Mais novos</option><option value="v">Mais antigos</option><option value="a">De A a Z</option><option value="c">Mais curtos</option></select></label></div>
+  <div class="chips" id="chips" role="group" aria-label="Gêneros"></div>
+  <div class="grid" id="grid"></div>
+  <div id="epis" hidden=""></div>
+  <div class="none" id="none" hidden=""><h3 id="noneT">Nada encontrado</h3><p id="noneP">Confira a grafia, use menos palavras ou tire os filtros.</p><button class="go" id="reset" type="button">Ver tudo</button></div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--soft)}
+footer .in{padding-block:24px}
+.ficha dl{overflow-wrap:anywhere}
+@media(max-width:560px){#mine{font-size:20px}.top .in{gap:8px}.find svg{display:none}.find input{padding-left:16px!important}.find input:placeholder-shown{padding-right:8px}.open strong{overflow-wrap:anywhere}.eps button{padding-inline:6px}.eps button small{display:none}.seg button{padding:0 12px}#ed .two{grid-template-columns:minmax(0,1fr)}}
+dialog{border:0;padding:0;border-radius:12px;width:min(960px,calc(100vw - 24px));max-height:calc(100dvh - 24px);color:var(--ink);background:#fff}
+dialog::backdrop{background:#17110fb8}
+.tela{background:#17110f;aspect-ratio:16/9;max-height:68dvh;width:100%;display:grid;place-items:center;color:#fff}
+.tela{position:relative;grid-template:minmax(0,1fr)/minmax(0,1fr);overflow:hidden}
+.midia{width:100%;height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-height:0}
+.tela:fullscreen,.tela.cheia{width:100%;height:100%;max-height:none;aspect-ratio:auto}
+.tela.cheia{position:fixed;inset:0;z-index:5;height:100dvh}
+#cheia{position:absolute;right:62px;top:10px;z-index:2;width:44px;height:44px;border:0;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;transition:opacity .3s}
+.tela:fullscreen #cheia,.tela.cheia #cheia{right:max(10px,env(safe-area-inset-right))}
+.tela.quieta #cheia:not(:focus-visible){opacity:0}
+.tela.quieta{cursor:none}
+.tela video,.tela iframe{width:100%;height:100%;border:0;display:block}
+.msg{padding:24px 60px;text-align:center;max-width:52ch}.msg a{color:#fff;font-weight:700}
+.ficha{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;padding:24px}
+.ficha h2{font-size:36px;line-height:1.05;font-weight:900;font-stretch:75%}
+.ficha .s{margin:12px 0 18px}
+dl{margin:0;align-content:start;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}
+dt{color:var(--soft)}dd{margin:0}
+.link{border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:3px;text-align:left}
+.eps{grid-column:1/-1;border-top:1px solid var(--line);padding-top:16px}
+.eps header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.eps h3{font-size:26px}
+.eps select{height:44px;border:1px solid #8c8380;border-radius:8px;background:#fff;padding:0 10px;font-size:20px}
+.eps button{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;min-height:52px;border:0;border-radius:8px;background:none;text-align:left;padding:8px 12px}
+.eps button:hover{background:#f6f2f1}
+.eps button b{font-size:24px;color:var(--red)}
+.eps button small{color:var(--soft);font-size:20px}
+.eps button[aria-current]{background:var(--ink);color:#fff}
+.eps button[aria-current] :is(b,small){color:#fff}
+.tela .cartaz{text-align:center;padding:16px}
+.tela .cartaz strong{display:block;font-size:clamp(22px,4vw,34px);line-height:1.1;font-weight:900;font-stretch:75%;margin-bottom:16px}
+#prox{position:absolute;right:114px;top:10px;z-index:2;height:44px;border:0;border-radius:22px;padding:0 16px;background:#fff;color:var(--ink);font-weight:700;transition:opacity .3s}
+.tela:fullscreen #prox,.tela.cheia #prox{right:max(62px,calc(52px + env(safe-area-inset-right)))}
+.tela.quieta #prox:not(:focus-visible){opacity:0}
+#x{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;font-size:28px;line-height:1}
+@media(max-width:600px){.ficha{grid-template-columns:minmax(0,1fr);gap:18px;padding:18px}}
+</style>
+<footer><div class="in"><p>Exemplos: curtas da Blender Foundation, licença Creative Commons.</p></div></footer>
+<style>
+#ed form{padding:24px;display:grid;gap:14px}
+#ed h2{font-size:34px;line-height:1.1;font-weight:900;font-stretch:75%;padding-right:44px}
+#ed label{display:grid;gap:4px;font-weight:700}
+#ed input,#ed textarea{width:100%;min-height:48px;border:1px solid #8c8380;border-radius:8px;padding:10px 12px;font-size:20px;font-weight:400;background:#fff;resize:vertical}
+#ed .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px}
+#ed small{font-size:20px;font-weight:400;color:var(--soft)}
+#ed summary{cursor:pointer;padding:10px 0;font-weight:700}
+#ed details>*+*{margin-top:4px}
+#ed .row{display:flex;flex-wrap:wrap;gap:10px}
+#ed .alt,.alt{height:48px;border:2px solid var(--ink);border-radius:24px;background:#fff;font-weight:700;padding:0 20px}
+#edX{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;font-size:28px;line-height:1}
+#edM{font-weight:700;color:var(--deep);min-height:1.5em}
+#pub{background:#17110f;color:#fff}
+#pub .in{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:16px}
+#pub p{max-width:64ch}
+#pub .alt{border-color:#fff;background:none}
+#pub .row{display:flex;flex-wrap:wrap;gap:10px}
+</style>
+<dialog id="ed" aria-labelledby="edT"><form id="edF" novalidate="">
+  <h2 id="edT">Adicionar filme</h2>
+  <div class="seg" id="ftipo" role="group" aria-label="Tipo" style="justify-self:start"><button type="button" data-k="" aria-pressed="true">Filme</button><button type="button" data-k="serie" aria-pressed="false">Série</button></div>
+  <label id="lv">Link do vídeo<input id="fv" type="text" inputmode="url" autocomplete="off" placeholder="https://"><small>YouTube, Vimeo, Google Drive (com acesso para qualquer pessoa) ou MP4. Deixe vazio se o vídeo vai ficar na pasta do filme.</small></label>
+  <label>Título<input id="ft" type="text" autocomplete="off"><small id="fp"></small></label>
+  <div class="two"><label>Ano<input id="fy" type="text" inputmode="numeric" maxlength="4" autocomplete="off"></label><label>Gêneros<input id="fg" type="text" autocomplete="off" placeholder="Drama, Comédia"></label></div>
+  <label id="le">Episódios<textarea id="fe" rows="7" placeholder="Temporada 1
+Piloto | https://...
+O segundo dia
+Temporada 2
+De volta"></textarea><small>Um por linha: Título | link. Sem link, o vídeo fica na pasta da série. Comece cada temporada com uma linha “Temporada 1”, “Temporada 2”…</small></label>
+  <label>Sinopse<textarea id="fs" rows="2"></textarea></label>
+  <label>Link da capa<input id="fc" type="text" inputmode="url" autocomplete="off" placeholder="Opcional"></label>
+  <details><summary>Colar vários filmes de uma vez</summary><label for="fm"><small>Um filme por linha, assim: Título | link. Sem link, escreva só o título.</small></label><textarea id="fm" rows="5" aria-label="Vários filmes, um por linha"></textarea></details>
+  <p id="edM" role="status"></p>
+  <div class="row"><button class="go" type="submit" id="edS">Salvar</button></div>
+</form><button id="edX" type="button" aria-label="Fechar">×</button></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div id="ficha"></div><button id="x" type="button" aria-label="Fechar">×</button></dialog>
+
+<script id="dados">
+/* ============================================================
+   SEUS FILMES E SÉRIES: use o botão Adicionar do site, ou edite esta lista. Para incluir um filme, copie
+   um bloco { ... }, e troque os dados.
+
+   Cada filme e cada série tem uma pasta própria:
+     filmes/nome-do-filme/video.mp4
+     filmes/nome-do-filme/link.txt                        (o link, se não houver video.mp4)
+     filmes/nome-do-filme/capa.jpg                        (opcional)
+     filmes/nome-do-filme/legenda.vtt                     (opcional)
+     series/nome-da-serie/capa.jpg                        (opcional)
+     series/nome-da-serie/temporada-01/episodio-01.mp4
+     series/nome-da-serie/temporada-01/links.txt          (os links dos episódios)
+     series/nome-da-serie/temporada-01/episodio-01.vtt    (opcional)
+
+   pasta       nome da pasta do filme ou da série
+   video       (opcional) link do YouTube, Vimeo, Google Drive ou de um MP4;
+               só é usado quando a pasta não tem vídeo nem arquivo de link
+   tipo        "serie" para séries; filmes não precisam
+   temporadas  só em séries: uma lista de episódios para cada temporada
+   ============================================================ */
+const FILMES = [
+  {
+    "titulo": "xxx",
+    "pasta": "big-buck-bunny",
+    "ano": 2008,
+    "minutos": 10,
+    "generos": [
+      "Animação",
+      "Comédia"
+    ],
+    "direcao": "Sacha Goedegebure",
+    "elenco": "",
+    "sinopse": "Um coelho enorme e pacato perde a paciência com três roedores que atormentam a floresta.",
+    "video": "https://youtu.be/jOSFx8JQ8u8?list=RDMMjOSFx8JQ8u8",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Sintel",
+    "pasta": "sintel",
+    "ano": 2010,
+    "minutos": 15,
+    "generos": [
+      "Animação",
+      "Fantasia"
+    ],
+    "direcao": "Colin Levy",
+    "elenco": "",
+    "sinopse": "Uma jovem atravessa o mundo à procura do filhote de dragão que criou.",
+    "video": "https://www.youtube.com/watch?v=eRsGyueVLvQ",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Sprite Fright",
+    "pasta": "sprite-fright",
+    "ano": 2021,
+    "minutos": 10,
+    "generos": [
+      "Animação",
+      "Terror"
+    ],
+    "direcao": "Matthew Luhn",
+    "elenco": "",
+    "sinopse": "Adolescentes barulhentos acampam na mata e descobrem que os duendes de lá não são tão fofos.",
+    "video": "https://www.youtube.com/watch?v=_cMxraX_5RE",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Tears of Steel",
+    "pasta": "tears-of-steel",
+    "ano": 2012,
+    "minutos": 12,
+    "generos": [
+      "Ficção científica"
+    ],
+    "direcao": "Ian Hubert",
+    "elenco": "",
+    "sinopse": "Em Amsterdã, um grupo de cientistas tenta refazer uma cena do passado para salvar o mundo de robôs.",
+    "video": "https://www.youtube.com/watch?v=R6MlUcmOul8",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Spring",
+    "pasta": "spring",
+    "ano": 2019,
+    "minutos": 8,
+    "generos": [
+      "Animação",
+      "Fantasia"
+    ],
+    "direcao": "Andy Goralczyk",
+    "elenco": "",
+    "sinopse": "Uma pastora e seu cachorro enfrentam espíritos antigos para que a primavera chegue.",
+    "video": "https://www.youtube.com/watch?v=WhWc3b3KhnY",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Charge",
+    "pasta": "charge",
+    "ano": 2022,
+    "minutos": 4,
+    "generos": [
+      "Animação",
+      "Ficção científica"
+    ],
+    "direcao": "Hjalti Hjálmarsson",
+    "elenco": "",
+    "sinopse": "Em um futuro sem energia, um velho invade uma fábrica de baterias vigiada por um robô.",
+    "video": "https://www.youtube.com/watch?v=UXqq0ZvbOnk",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Cosmos Laundromat",
+    "pasta": "cosmos-laundromat",
+    "ano": 2015,
+    "minutos": 12,
+    "generos": [
+      "Animação",
+      "Fantasia"
+    ],
+    "direcao": "Mathieu Auvray",
+    "elenco": "",
+    "sinopse": "Uma ovelha sem esperança recebe de um vendedor misterioso a chance de viver outras vidas.",
+    "video": "https://www.youtube.com/watch?v=Y-rmzh0PI3c",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Agent 327: Operation Barbershop",
+    "pasta": "agent-327-operation-barbershop",
+    "ano": 2017,
+    "minutos": 4,
+    "generos": [
+      "Animação",
+      "Ação"
+    ],
+    "direcao": "Hjalti Hjálmarsson e Colin Levy",
+    "elenco": "",
+    "sinopse": "Um agente secreto investiga uma barbearia suspeita e acaba em uma briga.",
+    "video": "https://www.youtube.com/watch?v=mN0zPOpADL4",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Coffee Run",
+    "pasta": "coffee-run",
+    "ano": 2020,
+    "minutos": 3,
+    "generos": [
+      "Animação",
+      "Comédia"
+    ],
+    "direcao": "Hjalti Hjálmarsson",
+    "elenco": "",
+    "sinopse": "Movida a café, uma jovem corre pelas lembranças de um relacionamento.",
+    "video": "https://www.youtube.com/watch?v=PVGeM40dABA",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Elephants Dream",
+    "pasta": "elephants-dream",
+    "ano": 2006,
+    "minutos": 11,
+    "generos": [
+      "Animação",
+      "Ficção científica"
+    ],
+    "direcao": "Bassam Kurdali",
+    "elenco": "",
+    "sinopse": "Dois homens percorrem uma máquina gigantesca que cada um enxerga de um jeito.",
+    "video": "https://www.youtube.com/watch?v=TLkA0RELQ1g",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "titulo": "Wing It!",
+    "pasta": "wing-it",
+    "ano": 2023,
+    "minutos": 4,
+    "generos": [
+      "Animação",
+      "Comédia"
+    ],
+    "direcao": "Rik Schutte",
+    "elenco": "",
+    "sinopse": "Um gato engenheiro e um cachorro empolgado tentam decolar em uma nave improvisada.",
+    "video": "https://www.youtube.com/watch?v=u9lj-c29dxI",
+    "legenda": "",
+    "capa": ""
+  },
+  {
+    "tipo": "serie",
+    "titulo": "Caminandes",
+    "pasta": "caminandes",
+    "ano": 2013,
+    "generos": [
+      "Animação",
+      "Comédia"
+    ],
+    "direcao": "Pablo Vazquez",
+    "elenco": "",
+    "sinopse": "As desventuras de Koro, uma lhama teimosa que vive na Patagônia.",
+    "capa": "",
+    "temporadas": [
+      [
+        {
+          "titulo": "Llama Drama",
+          "video": ""
+        },
+        {
+          "titulo": "Gran Dillama",
+          "video": ""
+        },
+        {
+          "titulo": "Llamigos",
+          "video": "https://www.youtube.com/watch?v=SkVqJ1SGeL0"
+        }
+      ]
+    ]
+  }
+];
+/* ================= fim da lista ================= */
+</script>
+
+<script>
+{
+const P=[['#f3c74f','#1c6e8c','#17110f'],['#14304f','#ef6f6c','#ffffff'],['#1f4d3a','#c9e265','#ffffff'],['#e8590c','#ffd43b','#17110f'],['#8fd3f4','#e64980','#17110f'],['#3a2f8f','#ffd23f','#ffffff'],['#f4b6c2','#7b2d5b','#17110f'],['#17110f','#d9264a','#ffffff'],['#48b8c9','#ffffff','#17110f']];
+const K=['hills','moon','eye','grid','waves','stripes','rings','zig','sun','clouds','stairs','road','dots'];
+// modo de edição: ao abrir o arquivo no computador, ou no site com #editar no fim do endereço
+const slug=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'filme';
+const edita=location.protocol==='file:'||location.hash==='#editar',base=JSON.stringify(FILMES);
+const id=f=>(f.tipo==='serie'?'series/':'filmes/')+(f.pasta||slug(f.titulo||''));
+let D=JSON.parse(base);
+if(edita)try{const x=JSON.parse(localStorage.getItem('sb-rascunho'));
+  if(x&&x.base===base)D=x.D;
+  else if(x){ // o index.html foi trocado: reaplica o que foi adicionado, editado ou removido antes
+    const antes=new Map(JSON.parse(x.base).map(f=>[id(f),JSON.stringify(f)])),meu=new Map(x.D.map(f=>[id(f),f])),aqui=new Set(D.map(id));
+    D=[...x.D.filter(f=>!antes.has(id(f))&&!aqui.has(id(f))),...D.filter(f=>!(antes.has(id(f))&&!meu.has(id(f)))).map(f=>{const m=meu.get(id(f));return m&&antes.has(id(f))&&antes.get(id(f))!==JSON.stringify(m)&&JSON.stringify({...m,_l:undefined})!==JSON.stringify(f)?m:f})]}
+}catch(e){}
+const nn=n=>String(n).padStart(2,'0');
+let F,G;
+const load=()=>{F=D.map((f,i)=>({i,ser:f.tipo==='serie',T:(f.temporadas||[]).filter(t=>t.length),dir:id(f)+'/',arq:id(f)+'/video',t:f.titulo||'Sem título',y:f.ano||'',m:f.minutos||0,g:f.generos||[],d:f.direcao||'',c:f.elenco||'',s:f.sinopse||'',v:f.video||'',l:f.legenda||'',novo:f._l,capa:f.capa||'',p:P[i%P.length],k:K[i%K.length]}));
+F.forEach(f=>f.k2=N([f.t,f.y,f.g.join(' '),f.d,f.c,f.s,f.ser?'serie series':'filme filmes',f.T.flat().map(e=>e.titulo).join(' ')].join(' ')));
+G=[...new Set(F.flatMap(f=>f.g))].sort((a,b)=>a.localeCompare(b,'pt'))};
+
+const $=i=>document.getElementById(i);
+const E=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+load();
+
+const R=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const art={
+ sun:c=>`<circle cx="100" cy="300" r="78" fill="${c}"/>`+R(13,i=>`<path d="M100 300 96 128h8z" fill="${c}" transform="rotate(${-90+i*15} 100 300)"/>`),
+ waves:c=>R(5,i=>`<path d="M-20 ${160+i*32}q30-26 60 0t60 0 60 0 60 0v20q-30 26-60 0t-60 0-60 0-60 0z" fill="${c}" opacity="${.35+i*.16}"/>`),
+ stairs:c=>R(6,i=>`<path d="M${i*34} ${276-i*26}h200v60h-200z" fill="${c}" opacity="${.3+i*.14}"/>`),
+ hills:c=>`<circle cx="146" cy="168" r="26" fill="${c}"/><path d="M0 232q60-60 120-16t80-20v110H0z" fill="${c}" opacity=".5"/><path d="M0 268q50-40 110-8t90-24v70H0z" fill="${c}"/>`,
+ moon:c=>`<circle cx="112" cy="212" r="66" fill="${c}"/><circle cx="92" cy="198" r="50" fill="#000" opacity=".22"/>`+R(9,i=>`<circle cx="${12+i*47%180}" cy="${136+i*61%150}" r="2.4" fill="#fff"/>`),
+ rings:c=>R(5,i=>`<circle cx="100" cy="218" r="${14+i*17}" fill="${i?'none':c}" stroke="${c}" stroke-width="6"/>`),
+ road:c=>`<path d="M0 190h200v110H0z" fill="${c}" opacity=".45"/><path d="M92 190h16l72 110H20z" fill="${c}"/><circle cx="100" cy="174" r="22" fill="${c}"/>`,
+ eye:c=>`<path d="M10 218q90-96 180 0-90 96-180 0z" fill="${c}"/><circle cx="100" cy="218" r="34" fill="#17110f"/><circle cx="112" cy="206" r="9" fill="#fff"/>`,
+ stripes:c=>R(9,i=>`<path d="M${i*24-2} 300v-${60+i*37%100}h13v200z" fill="${c}"/>`),
+ grid:c=>R(35,i=>`<rect x="${12+i%5*36}" y="${132+(i/5|0)*24}" width="${i*7%3?30:14}" height="17" fill="${c}" opacity="${.3+i*13%8/10}"/>`),
+ dots:c=>R(5,i=>`<circle cx="${[46,130,82,166,28][i]}" cy="${[190,176,252,248,276][i]}" r="${[34,26,38,30,20][i]}" fill="${c}" opacity="${1-i*.14}"/>`),
+ clouds:c=>[[60,170],[140,226],[52,274]].map(([x,y])=>`<g fill="${c}"><circle cx="${x-24}" cy="${y}" r="18"/><circle cx="${x}" cy="${y-10}" r="24"/><circle cx="${x+26}" cy="${y}" r="17"/><rect x="${x-24}" y="${y}" width="50" height="18"/></g>`).join(''),
+ zig:c=>R(4,i=>`<path d="m-10 ${174+i*36} 36-34 36 34 36-34 36 34 36-34 36 34 36-34v18l-36 34-36-34-36 34-36-34-36 34-36-34-36 34z" fill="${c}" opacity="${1-i*.2}"/>`)
+};
+const pic=f=>`<span class="pic${f.t.length>19||/\S{9}/.test(f.t)?' long':''}" style="background:${f.p[0]};color:${f.p[2]}${f.p[0]==='#ffffff'?';box-shadow:inset 0 0 0 1px #8c8380':''}" aria-hidden="true"><svg viewBox="0 0 200 300">${art[f.k](f.p[1])}</svg><b>${E(f.t)}</b><img src="${E(f.dir)}capa.jpg" data-alt="${E(f.capa)}" alt=""></span>`;
+// sem capa.jpg na pasta, tenta o link da capa; sem os dois, fica o desenho
+$('grid').addEventListener('error',e=>{const m=e.target;if(m.tagName!=='IMG')return;const a=m.dataset.alt;m.dataset.alt='';a?m.src=a:m.remove()},true);
+$('grid').addEventListener('load',e=>{if(e.target.tagName==='IMG')e.target.style.opacity=1},true);
+
+let q='',g='',s='d',only=false,tipo='',aberta=false,list=new Set();
+try{list=new Set(JSON.parse(localStorage.getItem('sb-lista')||'[]'))}catch(e){}
+const heart='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.500 3 12 3 8.500A4.700 4.700 0 0 1 12 6.500 4.700 4.700 0 0 1 21 8.500C21 12 19 15.500 12 20.500z"/></svg>';
+const dur=m=>m<60?m+' min':(m/60|0)+'h'+(m%60?String(m%60).padStart(2,'0')+'min':'');
+const qt=(n,a)=>n+' '+a+(n===1?'':'s');
+const info=f=>[f.y,f.ser?qt(f.T.length,'temporada'):f.m&&dur(f.m)].filter(Boolean).join(', ');
+
+// uma letra trocada, sobrando ou faltando
+function perto(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;
+  const x=a.slice(i),y=b.slice(i);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))}
+function draw(){
+  const w=N(q).split(' ').filter(Boolean),filtro=f=>(!g||f.g.includes(g))&&(!tipo||f.ser===(tipo==='s'))&&(!only||list.has(f.t));
+  let r=F.filter(f=>filtro(f)&&w.every(x=>f.k2.includes(x))),quase=false;
+  if(!r.length&&w.length){r=F.filter(f=>{const ks=f.k2.split(' ');return filtro(f)&&w.every(x=>f.k2.includes(x)||x.length>3&&ks.some(k=>perto(x,k)))});quase=r.length>0}
+  // primeiro o que tem a busca no título, depois pessoas, gênero, ano e episódios, por fim a sinopse
+  if(w.length){const nota=f=>{const t=N(f.t),z=N(f.s);return w.reduce((n,x)=>n+(t.startsWith(x)?4:t.includes(x)?3:f.k2.replace(z,'').includes(x)?2:1),0)};
+    const m=new Map(r.map(f=>[f,nota(f)]));r.sort((a,b)=>m.get(b)-m.get(a))}
+  const eps=w.length?F.filter(f=>f.ser&&filtro(f)).flatMap(f=>f.T.flatMap((t,i)=>t.map((e,n)=>({f,i,n,t:e.titulo||''})))).filter(e=>{const a=N(e.t),b=a+' '+N(e.f.t);return w.some(x=>a.includes(x))&&w.every(x=>b.includes(x))}).slice(0,30):[];
+  const by={n:(a,b)=>b.y-a.y,v:(a,b)=>a.y-b.y,a:(a,b)=>a.t.localeCompare(b.t,'pt'),c:(a,b)=>(a.m||9999)-(b.m||9999)}[s];
+  if(by)r.sort(by);
+  const on=q.trim()||g||only||tipo,nome=tipo==='s'?'série':tipo==='f'?'filme':'título';
+  document.querySelectorAll('#tipos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo));
+  document.body.classList.toggle('ativa',!!(on||aberta));
+  $('clear').hidden=!(q||aberta);
+  $('epis').hidden=!eps.length;
+  $('epis').innerHTML=eps.length?'<h3>Episódios</h3>'+eps.map(e=>`<button type="button" data-x="${e.f.i}-${e.i}-${e.n}"><strong>${E(e.t)}</strong><small>${E(e.f.t)}, temporada ${e.i+1}, episódio ${e.n+1}</small></button>`).join(''):'';
+  $('n').textContent=list.size;
+  $('mine').setAttribute('aria-pressed',only);
+  $('ttl').textContent=!on?(tipo==='s'?'Séries':tipo==='f'?'Filmes':'Filmes e séries'):qt(r.length,nome)+(q.trim()?`${quase?r.length===1?' parecido com':' parecidos com':' para'} “${q.trim()}”`:'')+(g?` em ${g}`:'')+(only?' na sua lista':'');
+  $('chips').innerHTML=['',...G].map(x=>`<button type="button" data-g="${E(x)}" aria-pressed="${x===g}">${E(x)||'Todos'}</button>`).join('');
+  $('grid').innerHTML=r.map(f=>`<article class="card"><div class="wrap"><button class="open" type="button" data-o="${f.i}" aria-label="${f.ser?'Abrir':'Assistir'} ${E(f.t)}">${pic(f)}</button><button class="save" type="button" data-s="${f.i}" aria-pressed="${list.has(f.t)}" aria-label="Salvar ${E(f.t)} na lista">${heart}</button></div><div class="open"><strong>${E(f.t)}</strong><small>${info(f)}</small></div></article>`).join('');
+  $('none').hidden=r.length>0;$('grid').hidden=!r.length;
+  const vazia=only&&!list.size;
+  $('noneT').textContent=vazia?'Sua lista está vazia':'Nada encontrado';
+  $('noneP').textContent=vazia?'Toque no coração de um filme ou série para guardar aqui.':'Confira a grafia, use menos palavras ou tire os filtros.';
+}
+function toggle(f){list.has(f.t)?list.delete(f.t):list.add(f.t);try{localStorage.setItem('sb-lista',JSON.stringify([...list]))}catch(e){}draw()}
+// player: video.mp4 da pasta do filme; se não houver, o link: arquivo de vídeo, YouTube, Vimeo ou Google Drive
+const pos=(f,v)=>{try{if(v===undefined)return +localStorage.getItem('sb-pos-'+(f.ep?f.arq:f.dir))||0;v?localStorage.setItem('sb-pos-'+(f.ep?f.arq:f.dir),v):localStorage.removeItem('sb-pos-'+(f.ep?f.arq:f.dir))}catch(e){return 0}};
+function player(f){
+  const u=f.v,yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/),vm=u.match(/vimeo\.com\/(?:video\/)?(\d+)/),gd=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/);
+  const src=yt?`https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&fs=0${toca?'&autoplay=1':''}`:vm?`https://player.vimeo.com/video/${vm[1]}?fullscreen=0${toca?'&autoplay=1':''}`:gd?`https://drive.google.com/file/d/${gd[1]}/preview`:'';
+  if(!u)return `<p class="msg">${edita?`Coloque o vídeo em ${E(f.arq)}.mp4 ou o link, entre aspas, em ${E(f.links||f.dir+'link.txt')}`:'Este vídeo ainda não está disponível.'}</p>`;
+  if(yt&&location.protocol==='file:')return `<p class="msg">O YouTube só toca aqui dentro depois que o site estiver no ar. <a target="_blank" rel="noopener" href="${E(u)}">Assistir no YouTube</a></p>`;
+  if(src)return `<iframe src="${src}" title="${E(f.t)}" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  return tag(f,u);
+}
+function tag(f,u){
+  return `<video id="vid" controls controlslist="nofullscreen" playsinline preload="metadata" src="${E(u)}"><track kind="subtitles" srclang="pt" label="Português" src="${E(f.l||(f.ep?f.arq+'.vtt':f.dir+'legenda.vtt'))}" default></video>`;
+}
+// link.txt e links.txt de cada pasta. No site no ar, lê o texto; no computador, onde o navegador
+// não deixa ler arquivos, carrega como script (por isso o formato  link = "https://...")
+let fila=Promise.resolve();
+const LX=/^(link|episodio_\d+)$/;
+function pega(url){
+  if(location.protocol!=='file:')return fetch(url,{cache:'no-cache'}).then(async x=>{if(!x.ok)return null;const o={};let ha=false;
+    for(const m of(await x.text()).matchAll(/^[\s\ufeff]*(link|episodio_\d+)[ \t]*=[ \t]*["'“”]?([^"'“”\s]*)/gm)){o[m[1]]=m[2];ha=true}return ha?o:null}).catch(()=>null);
+  return fila=fila.then(()=>new Promise(ok=>{for(const k of Object.keys(window))if(LX.test(k))delete window[k];
+    const s=document.createElement('script');s.src=url;s.onerror=()=>{s.remove();ok(null)};
+    s.onload=()=>{const o={};for(const k of Object.keys(window))if(LX.test(k))o[k]=String(window[k]).trim();s.remove();ok(o)};document.head.append(s)}))}
+const linkDe=async f=>{if(f.novo)return f.v;const o=await pega(f.links||f.dir+'link.txt');return o?o[f.chave||'link']||'':f.v};
+// o cadastro com os links que estão nas pastas
+async function comLinks(d){if(d._l)return d;const p=id(d)+'/';
+  if(d.tipo!=='serie'){const o=await pega(p+'link.txt');return o?{...d,video:o.link||''}:d}
+  const T=[];for(const[i,t]of(d.temporadas||[]).entries()){const o=await pega(`${p}temporada-${nn(i+1)}/links.txt`);T.push(o?t.map((e,n)=>({...e,video:o['episodio_'+nn(n+1)]||''})):t)}
+  return{...d,temporadas:T}}
+// tela inteira: usa a do navegador; onde ela não existe (iPhone), o vídeo ocupa a página toda
+let toca=false,quieto;
+const emCheia=()=>!!document.fullscreenElement||!!$('tela')?.classList.contains('cheia');
+function entra(){const t=$('tela');if(!t)return;
+  const css=()=>{t.classList.add('cheia');rotulo()};
+  if(t.requestFullscreen)t.requestFullscreen({navigationUI:'hide'}).then(()=>{screen.orientation?.lock?.('landscape').catch(()=>{})}).catch(css);else css()}
+function sai(){$('tela')?.classList.remove('cheia');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});rotulo()}
+function rotulo(){$('cheia')?.setAttribute('aria-label',emCheia()?'Sair da tela inteira':'Tela inteira');$('x').hidden=emCheia();mexeu()}
+function mexeu(){const t=$('tela');clearTimeout(quieto);if(!t)return;t.classList.remove('quieta');
+  if(emCheia()&&$('vid'))quieto=setTimeout(()=>{if($('vid')&&!$('vid').paused&&emCheia())t.classList.add('quieta')},3000)}
+document.addEventListener('fullscreenchange',rotulo);
+for(const x of['pointermove','pointerdown','keydown'])$('dlg').addEventListener(x,mexeu);
+$('dlg').addEventListener('click',e=>{if(e.target.closest('#cheia'))emCheia()?sai():entra()});
+$('dlg').addEventListener('cancel',e=>{if(emCheia()){e.preventDefault();sai()}});
+$('dlg').addEventListener('keydown',e=>{if(e.key.toLowerCase()==='f'&&!e.ctrlKey&&!e.metaKey){e.preventDefault();emCheia()?sai():entra()}});
+// séries
+let atual=null;
+const onde=f=>{let o=[0,0];try{o=JSON.parse(localStorage.getItem('sb-ep-'+f.dir))||o}catch(e){}return f.T[o[0]]?.[o[1]]?o:[0,0]};
+const seg=(f,t,n)=>f.T[t]?.[n+1]?[t,n+1]:f.T[t+1]?[t+1,0]:null;
+const epi=(f,t,n)=>{const e=f.T[t][n];return{ep:true,novo:f.novo,links:`${f.dir}temporada-${nn(t+1)}/links.txt`,chave:'episodio_'+nn(n+1),t:`${f.t}: ${e.titulo||'Episódio '+(n+1)}`,v:e.video||'',l:'',arq:`${f.dir}temporada-${nn(t+1)}/episodio-${nn(n+1)}`}};
+function cartaz(f){if(!f.T.length)return '<p class="msg">Esta série ainda não tem episódios.</p>';
+  const[t,n]=onde(f);return `<div class="cartaz"><strong>${E(f.t)}</strong><button class="go" type="button" data-ep="${t}-${n}">${t||n?'Continuar':'Assistir'} T${t+1} E${n+1}</button></div>`}
+function lista(f,t){if(!f.T.length)return;
+  $('eps').innerHTML=`<header><h3>Episódios</h3>${f.T.length>1?`<select id="temp" aria-label="Temporada">${f.T.map((_,i)=>`<option value="${i}"${i===t?' selected':''}>Temporada ${i+1}</option>`).join('')}</select>`:'<small>Temporada 1</small>'}</header>`+
+  f.T[t].map((e,n)=>{const on=atual&&atual.t===t&&atual.n===n;return `<button type="button" data-ep="${t}-${n}"${on?' aria-current="true"':''}><b>${n+1}</b><span>${E(e.titulo||'Episódio '+(n+1))}</span><small>${on?'Assistindo':'Assistir'}</small></button>`}).join('');
+  $('eps').dataset.f=f.i;const s=$('temp');if(s)s.onchange=()=>lista(f,+s.value)}
+function tocaEp(f,t,n){atual={f,t,n};toca=true;const e=epi(f,t,n);
+  try{localStorage.setItem('sb-ep-'+f.dir,JSON.stringify([t,n]))}catch(x){}
+  $('tela').querySelector('.midia').innerHTML=tag(e,e.arq+'.mp4');liga(e,true);lista(f,t);
+  $('cheia').hidden=false;$('prox').hidden=!seg(f,t,n);
+  if(!emCheia())entra();mexeu();$('vid').play().catch(()=>{})}
+function proximo(){const s=atual&&seg(atual.f,atual.t,atual.n);if(s)tocaEp(atual.f,...s);return !!s}
+$('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-ep]');
+  if(b)tocaEp(F[$('eps').dataset.f],...b.dataset.ep.split('-').map(Number));
+  if(e.target.closest('#prox'))proximo()});
+function show(f,assistir){
+  toca=!!assistir&&!f.ser;atual=null;
+  const row=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'',names=(s,sep)=>s?s.split(sep).map(d=>`<button class="link" type="button" data-q="${E(d)}">${E(d)}</button>`).join(sep):'';
+  $('ficha').innerHTML=`<div class="tela" id="tela"><div class="midia">${f.ser?cartaz(f):tag(f,f.arq+'.mp4')}</div><button id="prox" type="button" hidden>Próximo episódio</button><button id="cheia"${f.ser?' hidden':''} type="button" aria-label="Tela inteira"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7V2h5M13 2h5v5M18 13v5h-5M7 18H2v-5"/></svg></button></div><div class="ficha"><div><h2 id="dt">${E(f.t)}</h2><p class="s">${E(f.s)}</p><button class="go" type="button" data-s="${f.i}">${list.has(f.t)?'Tirar da lista':'Salvar na lista'}</button>${edita?`<p style="margin-top:14px"><button class="link" type="button" data-e="${f.i}">Editar</button> &nbsp; <button class="link" type="button" data-r="${f.i}">Remover do site</button></p>`:''}</div><dl>${row('Ano',f.y)}${row('Duração',f.ser?`${qt(f.T.length,'temporada')}, ${qt(f.T.flat().length,'episódio')}`:f.m&&dur(f.m))}${row('Gênero',E(f.g.join(', ')))}${row('Direção',names(f.d,' e '))}${row('Elenco',names(f.c,', '))}</dl>${f.ser?'<section class="eps" id="eps"></section>':''}</div>`;
+  if(f.ser)lista(f,onde(f)[0]);else liga(f,true);
+  if(!$('dlg').open)$('dlg').showModal();
+  rotulo();
+  if(toca){entra();$('vid').play().catch(()=>{})}
+}
+function liga(f,local){
+  const v=$('vid');if(!v)return;
+  v.onloadedmetadata=()=>{const t=pos(f);if(t&&t<v.duration-20)v.currentTime=t};
+  let last=0;v.ontimeupdate=()=>{if(Math.abs(v.currentTime-last)>5){last=v.currentTime;pos(f,last|0)}};
+  v.onended=()=>{pos(f,0);if(f.ep&&!proximo())sai()};
+  v.onerror=async()=>{if(!v.isConnected)return;const b=v.parentNode;
+    if(local){f={...f,v:await linkDe(f)};if(!v.isConnected)return;b.innerHTML=player(f);liga(f);if(toca)$('vid')?.play().catch(()=>{})}
+    else b.innerHTML='<p class="msg">Não foi possível abrir o vídeo. Confira se o endereço está certo e se o arquivo é MP4 (H.264).</p>';
+    if(b.querySelector('.msg'))sai();mexeu()};
+  v.onplay=v.onpause=mexeu;
+}
+$('dlg').addEventListener('close',()=>{sai();$('ficha').innerHTML='';atual=null});
+const up=()=>scrollTo(0,0);
+function search(v){q=v;$('q').value=v;up();draw()}
+function reset(){aberta=false;g='';tipo='';only=false;search('')}
+
+$('q').addEventListener('input',e=>{q=e.target.value;up();draw()});
+$('form').addEventListener('submit',e=>{e.preventDefault();$('q').blur()});
+$('clear').onclick=()=>{$('q').blur();reset()};
+$('q').addEventListener('focus',()=>{if(!aberta){aberta=true;draw()}});
+$('casa').onclick=e=>{e.preventDefault();reset()};
+$('epis').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const[i,t,n]=b.dataset.x.split('-').map(Number);show(F[i]);tocaEp(F[i],t,n)};
+$('mine').onclick=()=>{only=!only;up();draw()};
+$('sort').onchange=e=>{s=e.target.value;draw()};
+$('reset').onclick=reset;
+$('tipos').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tipo=b.dataset.t;draw()}};
+$('chips').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const x=$('chips').scrollLeft;g=b.dataset.g;draw();$('chips').scrollLeft=x;$('chips').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+$('grid').onclick=e=>{const o=e.target.closest('[data-o]'),h=e.target.closest('[data-s]');
+  if(h){const i=h.dataset.s;toggle(F[i]);$('grid').querySelector(`[data-s="${i}"]`)?.focus({preventScroll:true})}else if(o)show(F[o.dataset.o],true)};
+$('dlg').onclick=e=>{if(e.target===$('dlg'))return $('dlg').close();
+  const h=e.target.closest('[data-s]'),l=e.target.closest('[data-q]');
+  if(h){const f=F[h.dataset.s];toggle(f);h.textContent=list.has(f.t)?'Tirar da lista':'Salvar na lista'}
+  if(l){$('dlg').close();g='';tipo='';only=false;search(l.dataset.q)}};
+$('x').onclick=()=>$('dlg').close();
+
+// edição do catálogo
+let alvo=-1;
+const okLink=u=>/^https?:\/\/\S+\.\S+/i.test(u)||/^[\w][^:]*\.(mp4|webm|m4v|jpe?g|png|webp)$/i.test(u);
+const muda=()=>{try{localStorage.setItem('sb-rascunho',JSON.stringify({base,D}))}catch(e){}load();if(g&&!G.includes(g))g='';estado();draw()};
+const estado=()=>{$('add').hidden=!edita;$('pub').hidden=!edita||JSON.stringify(D)===base};
+let serie=false;
+const dica=p=>$('fp').textContent=p?`Pasta: ${serie?'series':'filmes'}/${p}/`:'';
+const livre=(t,mais=[])=>{const u=[...D,...mais].map(id),s=slug(t),r=serie?'series/':'filmes/';let k=s,n=2;while(u.includes(r+k))k=s+'-'+n++;return k};
+const sugere=()=>{if(alvo<0)dica($('ft').value.trim()&&livre($('ft').value))};
+$('ft').addEventListener('input',sugere);
+function forma(x){serie=x;$('lv').hidden=x;$('le').hidden=!x;$('edF').querySelector('details').hidden=x||alvo>=0;
+  document.querySelectorAll('#ftipo button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.k==='serie')===x));
+  $('edT').textContent=(alvo<0?'Adicionar ':'Editar ')+(x?'série':'filme');sugere()}
+$('ftipo').onclick=e=>{const b=e.target.closest('[data-k]');if(b)forma(b.dataset.k==='serie')};
+let lido='';
+async function abre(i){const f=i<0?{}:await comLinks(D[i]);alvo=i;$('edF').reset();$('edM').textContent='';
+  $('ftipo').hidden=i>=0;forma(i<0?tipo==='s':f.tipo==='serie');
+  $('fe').value=(f.temporadas||[]).map((t,k)=>[`Temporada ${k+1}`,...t.map((e,n)=>(e.titulo||'Episódio '+(n+1))+(e.video?' | '+e.video:''))].join('\n')).join('\n');
+  $('fv').value=f.video||'';dica(f.pasta||(f.titulo&&slug(f.titulo)));$('ft').value=f.titulo||'';$('fy').value=f.ano||'';$('fg').value=(f.generos||[]).join(', ');$('fs').value=f.sinopse||'';$('fc').value=f.capa||'';
+  lido=$(serie?'fe':'fv').value;
+  $('ed').showModal();$(serie?'ft':'fv').focus()}
+$('add').onclick=()=>abre(-1);
+$('edX').onclick=()=>$('ed').close();
+$('edF').onsubmit=e=>{e.preventDefault();
+  const v=i=>$(i).value.trim(),erro=(m,i)=>{$('edM').textContent=m;$(i).focus()};
+  const varios=[],linhas=alvo<0&&!serie?v('fm').split('\n').map(x=>x.trim()).filter(Boolean):[];
+  const novo=(t,u)=>({titulo:t,pasta:livre(t,varios),ano:'',minutos:0,generos:[],direcao:'',elenco:'',sinopse:'',video:u,legenda:'',capa:''});
+  for(const l of linhas){const k=l.lastIndexOf('|'),t=(k<0?l:l.slice(0,k)).trim(),u=k<0?'':l.slice(k+1).trim();
+    if(!t||(u&&!okLink(u))||(k<0&&/^https?:/i.test(l)))return erro('Confira esta linha: '+l,'fm');varios.push(novo(t,u))}
+  const T=[];
+  if(serie){for(const l of v('fe').split('\n').map(x=>x.trim()).filter(Boolean)){
+      if(!l.includes('|')&&/^temporada\s*\d+\s*:?$/i.test(l)){T.push([]);continue}
+      if(!T.length)T.push([]);const t=T[T.length-1],k=l.lastIndexOf('|'),so=k<0&&/^https?:/i.test(l),u=so?l:k<0?'':l.slice(k+1).trim();
+      if(u&&!okLink(u))return erro('Confira esta linha: '+l,'fe');
+      t.push({titulo:(so?'':k<0?l:l.slice(0,k)).trim()||'Episódio '+(t.length+1),video:u})}
+    if(!v('ft'))return erro('Escreva o título da série.','ft');
+    if(!T.length||T.some(t=>!t.length))return erro('Escreva pelo menos um episódio em cada temporada.','fe')}
+  const um=serie||v('fv')||v('ft');
+  if(um||!varios.length){
+    if(!serie&&v('fv')&&!okLink(v('fv')))return erro('Cole um link que comece com https://','fv');
+    if(!v('ft'))return erro('Escreva o título do filme.','ft');
+    if(v('fc')&&!okLink(v('fc')))return erro('O link da capa não parece certo.','fc');
+    const f={...(alvo<0?novo(v('ft'),''):{...D[alvo],pasta:D[alvo].pasta||slug(D[alvo].titulo||'')}),titulo:v('ft'),ano:+v('fy')||'',generos:v('fg').split(',').map(x=>x.trim()).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)),sinopse:v('fs'),capa:v('fc'),...(serie?{tipo:'serie',temporadas:T,video:undefined,legenda:undefined,minutos:undefined}:{video:v('fv')})};
+    if(alvo<0)varios.unshift(f);else{if(v(serie?'fe':'fv')!==lido.trim())f._l=1;D[alvo]=f}}
+  D=[...varios,...D];$('ed').close();q=$('q').value='';g='';tipo='';only=false;muda();$('catalogo').scrollIntoView()};
+$('dlg').addEventListener('click',e=>{const a=e.target.closest('[data-e]'),b=e.target.closest('[data-r]');
+  if(a){$('dlg').close();abre(+a.dataset.e)}
+  if(b){if(b.dataset.ok){D.splice(+b.dataset.r,1);$('dlg').close();muda()}else{b.dataset.ok=1;b.textContent='Toque de novo para remover'}}});
+$('undo').onclick=()=>{D=JSON.parse(base);muda()};
+function pagina(cat){
+  const c=document.documentElement.cloneNode(true),s=c.querySelector('#dados'),t=s.textContent,a=t.indexOf('const FILMES = [');
+  s.textContent=t.slice(0,a)+'const FILMES = '+JSON.stringify(cat.map(f=>({...f,_l:undefined})),null,2).replace(/</g,'\\u003c')+';\n/* ================= fim da lista ================= */\n';
+  for(const i of['grid','chips','ficha'])c.querySelector('#'+i).innerHTML='';
+  c.querySelector('body').classList.remove('ativa');c.querySelector('#epis').innerHTML='';c.querySelectorAll('dialog').forEach(d=>d.removeAttribute('open'));
+  c.querySelector('#add').hidden=c.querySelector('#pub').hidden=true;
+  return '<!DOCTYPE html>\n'+c.outerHTML}
+// ZIP com o index.html e uma pasta para cada filme e série
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xEDB88320^n>>>1:n>>>1;return n>>>0});
+function zip(arqs){const enc=new TextEncoder(),out=[],dir=[];let off=0;const d=new Date(),
+    hora=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dia=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+  for(const[nome,txt]of arqs){const n=enc.encode(nome),b=enc.encode(txt);let c=~0;for(const x of b)c=CRC[(c^x)&255]^c>>>8;c=~c>>>0;
+    const cab=(sig,tam)=>{const v=new DataView(new ArrayBuffer(tam)),o=tam===46?2:0;v.setUint32(0,sig,true);if(o)v.setUint16(4,20,true);
+      v.setUint16(4+o,20,true);v.setUint16(6+o,0x800,true);v.setUint16(10+o,hora,true);v.setUint16(12+o,dia,true);v.setUint32(14+o,c,true);v.setUint32(18+o,b.length,true);v.setUint32(22+o,b.length,true);v.setUint16(26+o,n.length,true);
+      if(o)v.setUint32(42,off,true);return v.buffer};
+    out.push(cab(0x04034b50,30),n,b);dir.push(cab(0x02014b50,46),n);off+=30+n.length+b.length}
+  const tam=dir.reduce((s,x)=>s+x.byteLength,0),f=new DataView(new ArrayBuffer(22));
+  f.setUint32(0,0x06054b50,true);f.setUint16(8,arqs.length,true);f.setUint16(10,arqs.length,true);f.setUint32(12,tam,true);f.setUint32(16,off,true);
+  return new Blob([...out,...dir,f.buffer],{type:'application/zip'})}
+async function pacote(){const cat=[];for(const d of D)cat.push(await comLinks(d));
+  const r='site-de-filmes/',tx=s=>'\ufeff'+s.replace(/\n/g,'\r\n'),a=[[r+'index.html',pagina(cat)]];
+  a.push([r+'LEIA-ME.txt',tx(`SITE DE FILMES E SÉRIES
+
+index.html   o site
+filmes/      uma pasta para cada filme, com video.mp4 ou link.txt dentro
+series/      uma pasta para cada série, com uma pasta para cada temporada
+             e os episódios episodio-01.mp4, episodio-02.mp4... ou links.txt
+
+LINKS
+Abra o link.txt da pasta do filme, cole o link entre as aspas e salve:
+   link = "https://www.youtube.com/watch?v=..."
+Nas séries, o links.txt de cada temporada tem uma linha para cada episódio.
+Se a pasta também tiver o vídeo em MP4, o site usa o MP4.
+
+ADICIONAR
+1. Abra o index.html no computador e clique em Adicionar.
+2. Escolha Filme ou Série, preencha e salve.
+3. Clique em "Baixar site com as pastas" e extraia o ZIP por cima da pasta
+   atual, aceitando substituir. Os vídeos e links das pastas continuam lá.
+4. Coloque os vídeos nas pastas novas. O aviso dentro de cada uma diz o nome certo.
+
+COLOCAR NO AR
+Envie o index.html e as pastas "filmes" e "series" para a hospedagem.
+
+Publique só vídeos seus, com autorização ou de licença livre.
+`)]);
+  const obs='\nUse estes nomes exatos, em letras minúsculas. Vídeo em MP4 (H.264 e AAC).\nSem o vídeo aqui, o site usa o link do arquivo de link desta pasta.\n';
+  const guia='// Cole o link entre as aspas e salve. YouTube, Vimeo, Google Drive ou MP4.\n';
+  for(const f of F){const d=r+f.dir,c=cat[f.i];
+    if(!f.ser){a.push([d+'link.txt',tx(`// ${f.t}\n${guia}\nlink = ${JSON.stringify(c.video||'')}\n`)]);a.push([d+'COLOQUE O VIDEO AQUI.txt',tx(`Filme: ${f.t}\n\nvideo.mp4     o filme\ncapa.jpg      a capa em pé, por exemplo 600 x 900 (opcional)\nlegenda.vtt   a legenda em português (opcional)\n${obs}`)]);continue}
+    a.push([d+'COLOQUE A CAPA AQUI.txt',tx(`Série: ${f.t}\n\ncapa.jpg   a capa em pé, por exemplo 600 x 900 (opcional)\n\nOs episódios ficam nas pastas das temporadas.\n`)]);
+    const CT=(c.temporadas||[]).filter(t=>t.length);
+    f.T.forEach((t,i)=>a.push([`${d}temporada-${nn(i+1)}/links.txt`,tx(`// ${f.t}, temporada ${i+1}\n${guia}\n${CT[i].map((e,n)=>`episodio_${nn(n+1)} = ${JSON.stringify(e.video||'')}   // ${e.titulo||''}`).join('\n')}\n`)],[`${d}temporada-${nn(i+1)}/COLOQUE OS EPISODIOS AQUI.txt`,tx(`Série: ${f.t}\nTemporada ${i+1}\n\n${t.map((e,n)=>`episodio-${nn(n+1)}.mp4   ${e.titulo||''}`).join('\n')}\n\nLegendas (opcional): episodio-01.vtt, episodio-02.vtt...\n${obs}`)]))}
+  return zip(a)}
+$('down').onclick=async()=>{const z=await pacote(),l=document.createElement('a');l.href=URL.createObjectURL(z);l.download='site-de-filmes.zip';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),5000)};
+if(!edita)addEventListener('hashchange',()=>{if(location.hash==='#editar')location.reload()});
+estado();
+addEventListener('keydown',e=>{if(e.key==='/'&&!/INPUT|SELECT/.test(e.target.tagName)&&!$('dlg').open){e.preventDefault();$('q').focus()}
+  if(e.key==='Escape'&&e.target===$('q')){e.preventDefault();$('q').blur();reset()}});
+
+draw();
+}
+</script>
+
+
+</body></html>
