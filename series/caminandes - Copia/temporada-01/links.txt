@@ -1,0 +1,6 @@
+﻿// Caminandes, temporada 1
+// Cole o link entre as aspas e salve. YouTube, Vimeo, Google Drive ou MP4.
+
+episodio_01 = ""   // Llama Drama
+episodio_02 = ""   // Gran Dillama
+episodio_03 = "https://www.youtube.com/watch?v=SkVqJ1SGeL0"   // Llamigos
