@@ -1,0 +1,11 @@
+﻿Série: Caminandes
+Temporada 1
+
+episodio-01.mp4   Llama Drama
+episodio-02.mp4   Gran Dillama
+episodio-03.mp4   Llamigos
+
+Legendas (opcional): episodio-01.vtt, episodio-02.vtt...
+
+Use estes nomes exatos, em letras minúsculas. Vídeo em MP4 (H.264 e AAC).
+Sem o vídeo aqui, o site usa o link do arquivo de link desta pasta.
