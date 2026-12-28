@@ -59,7 +59,7 @@ h1,h2,h3,p{margin:0}
 <section id="pub" hidden=""><div class="in"><p>Há mudanças que só você vê neste navegador. Baixe o site: vem um ZIP com o novo index.html e uma pasta pronta para cada filme e série.</p><div class="row"><button class="go" id="down" type="button">Baixar site com as pastas</button><button class="alt" id="undo" type="button">Descartar mudanças</button></div></div></section>
 
 <style>
-.bar{display:flex;align-items:center;gap:16px;padding-top:28px;flex-wrap:wrap}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .bar h2{font-size:34px;font-weight:900;font-stretch:75%;line-height:1.1;flex:1 1 200px;overflow-wrap:anywhere}
 .bar label{display:flex;align-items:center;gap:8px;color:var(--soft)}
 .bar select{height:44px;border:1px solid #8c8380;border-radius:8px;background:#fff;color:var(--ink);padding:0 10px;font-size:20px}
@@ -87,8 +87,10 @@ h1,h2,h3,p{margin:0}
 .wrap .save{transform:none;top:auto;bottom:6px}
 .save path{fill:none;stroke:var(--ink);stroke-width:2}
 .save[aria-pressed=true] path{fill:var(--red);stroke:var(--red)}
-body:not(.ativa) :is(.bar,.chips,.save,.card small){display:none}
-body:not(.ativa) .grid{padding-top:28px}
+body:not(.ativa) :is(.bar,.save,.card small){display:none}
+body:not(.ativa) .grid{padding-top:8px}
+#chips{padding-top:20px}
+.bar{padding:4px 0 16px}
 #epis{padding:0 0 56px}
 .grid:has(+#epis:not([hidden])){padding-bottom:32px}
 #epis h3{font-size:26px;margin-bottom:6px}
@@ -100,10 +102,9 @@ body:not(.ativa) .grid{padding-top:28px}
 .none .go{margin-top:18px}
 </style>
 <section class="in" id="catalogo">
+  <div class="chips" id="chips" role="group" aria-label="Categorias"></div>
   <div class="bar"><h2 id="ttl" aria-live="polite">Filmes e séries</h2>
-    <div class="seg" id="tipos" role="group" aria-label="Mostrar"><button type="button" data-t="" aria-pressed="true">Tudo</button><button type="button" data-t="f" aria-pressed="false">Filmes</button><button type="button" data-t="s" aria-pressed="false">Séries</button></div>
     <label>Ordenar <select id="sort"><option value="d">Destaques</option><option value="n">Mais novos</option><option value="v">Mais antigos</option><option value="a">De A a Z</option><option value="c">Mais curtos</option></select></label></div>
-  <div class="chips" id="chips" role="group" aria-label="Gêneros"></div>
   <div class="grid" id="grid"></div>
   <div id="epis" hidden=""></div>
   <div class="none" id="none" hidden=""><h3 id="noneT">Nada encontrado</h3><p id="noneP">Confira a grafia, use menos palavras ou tire os filtros.</p><button class="go" id="reset" type="button">Ver tudo</button></div>
@@ -213,32 +214,8 @@ De volta"></textarea><small>Um por linha: Título | link. Sem link, o vídeo fic
    temporadas  só em séries: uma lista de episódios para cada temporada
    ============================================================ */
 const FILMES = [
-
-
-
-
-
-
   {
-    "titulo": "【チア@ふなばし⑥】",
-    "pasta": "【チア@ふなばし⑥】",
-    "ano": 0000,
-    "minutos": 00,
-    "generos": [
-      "Japonesas"
-    ],
-    "direcao": "",
-    "elenco": "",
-    "sinopse": "Japonesas dançando.",
-    "video": "https://youtu.be/-mX9TklVEdI",
-    "legenda": "",
-    "capa": "https://i.ytimg.com/vi_webp/wyERmCZ52cQ/maxresdefault.webp"
-  },
-
-
-
-  {
-    "titulo": "xxx",
+    "titulo": "Big Buck Bunny",
     "pasta": "big-buck-bunny",
     "ano": 2008,
     "minutos": 10,
@@ -249,13 +226,10 @@ const FILMES = [
     "direcao": "Sacha Goedegebure",
     "elenco": "",
     "sinopse": "Um coelho enorme e pacato perde a paciência com três roedores que atormentam a floresta.",
-    "video": "https://youtu.be/jOSFx8JQ8u8?list=RDMMjOSFx8JQ8u8",
+    "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ",
     "legenda": "",
     "capa": ""
   },
-
-
-
   {
     "titulo": "Sintel",
     "pasta": "sintel",
@@ -517,7 +491,6 @@ function draw(){
   const by={n:(a,b)=>b.y-a.y,v:(a,b)=>a.y-b.y,a:(a,b)=>a.t.localeCompare(b.t,'pt'),c:(a,b)=>(a.m||9999)-(b.m||9999)}[s];
   if(by)r.sort(by);
   const on=q.trim()||g||only||tipo,nome=tipo==='s'?'série':tipo==='f'?'filme':'título';
-  document.querySelectorAll('#tipos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tipo));
   document.body.classList.toggle('ativa',!!(on||aberta));
   $('clear').hidden=!(q||aberta);
   $('epis').hidden=!eps.length;
@@ -525,7 +498,8 @@ function draw(){
   $('n').textContent=list.size;
   $('mine').setAttribute('aria-pressed',only);
   $('ttl').textContent=!on?(tipo==='s'?'Séries':tipo==='f'?'Filmes':'Filmes e séries'):qt(r.length,nome)+(q.trim()?`${quase?r.length===1?' parecido com':' parecidos com':' para'} “${q.trim()}”`:'')+(g?` em ${g}`:'')+(only?' na sua lista':'');
-  $('chips').innerHTML=['',...G].map(x=>`<button type="button" data-g="${E(x)}" aria-pressed="${x===g}">${E(x)||'Todos'}</button>`).join('');
+  const chip=(k,v,nome,on)=>`<button type="button" data-${k}="${E(v)}" aria-pressed="${on}">${E(nome)}</button>`;
+  $('chips').innerHTML=chip('t','','Todos',!g&&!tipo)+(F.some(f=>f.ser)&&F.some(f=>!f.ser)?chip('t','f','Filmes',tipo==='f')+chip('t','s','Séries',tipo==='s'):'')+G.map(x=>chip('g',x,x,x===g)).join('');
   $('grid').innerHTML=r.map(f=>`<article class="card"><div class="wrap"><button class="open" type="button" data-o="${f.i}" aria-label="${f.ser?'Abrir':'Assistir'} ${E(f.t)}">${pic(f)}</button><button class="save" type="button" data-s="${f.i}" aria-pressed="${list.has(f.t)}" aria-label="Salvar ${E(f.t)} na lista">${heart}</button></div><div class="open"><strong>${E(f.t)}</strong><small>${info(f)}</small></div></article>`).join('');
   $('none').hidden=r.length>0;$('grid').hidden=!r.length;
   const vazia=only&&!list.size;
@@ -631,8 +605,10 @@ $('epis').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const[i,
 $('mine').onclick=()=>{only=!only;up();draw()};
 $('sort').onchange=e=>{s=e.target.value;draw()};
 $('reset').onclick=reset;
-$('tipos').onclick=e=>{const b=e.target.closest('[data-t]');if(b){tipo=b.dataset.t;draw()}};
-$('chips').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const x=$('chips').scrollLeft;g=b.dataset.g;draw();$('chips').scrollLeft=x;$('chips').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+// tipo e gênero se combinam (Séries + Comédia); tocar de novo desmarca; Todos limpa os dois
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=$('chips'),x=c.scrollLeft,i=[...c.children].indexOf(b);
+  if(b.dataset.g)g=g===b.dataset.g?'':b.dataset.g;else if(b.dataset.t)tipo=tipo===b.dataset.t?'':b.dataset.t;else{g='';tipo=''}
+  draw();c.scrollLeft=x;c.children[i]?.focus({preventScroll:true})};
 $('grid').onclick=e=>{const o=e.target.closest('[data-o]'),h=e.target.closest('[data-s]');
   if(h){const i=h.dataset.s;toggle(F[i]);$('grid').querySelector(`[data-s="${i}"]`)?.focus({preventScroll:true})}else if(o)show(F[o.dataset.o],true)};
 $('dlg').onclick=e=>{if(e.target===$('dlg'))return $('dlg').close();
