@@ -1,4 +1,0 @@
-﻿// ROSARIO
-// Cole o link entre as aspas e salve. YouTube, Vimeo, Google Drive ou MP4.
-
-link = "https://youtu.be/ZL4I5Avrync"
